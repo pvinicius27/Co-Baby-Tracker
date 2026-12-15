@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Home Assistant / dados locais (nunca versionar dados do bebê)
+.storage/
+*.log
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Scripts
+.publicado_ha.json.novo

@@ -1,0 +1,40 @@
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling:
+    status: exempt
+    comment: Nada é consultado em aparelho ou nuvem; os tempos são recalculados localmente a cada 5 minutos.
+  brands: done
+  common-modules: done
+  config-flow-test-coverage:
+    status: todo
+    comment: >-
+      Falta o teste automático do config flow (pytest-homeassistant-custom-component), a rodar em Linux ou no
+      GitHub Actions. Hoje a instalação é conferida no Home Assistant real e as regras puras têm testes próprios.
+  config-flow: done
+  dependency-transparency: done
+  docs-actions: done
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-conditions:
+    status: exempt
+    comment: A integração não oferece condições de automação.
+  docs-triggers:
+    status: exempt
+    comment: A integração não oferece gatilhos de automação.
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure:
+    status: exempt
+    comment: Não há conexão a testar; tudo é local.
+  test-before-setup:
+    status: exempt
+    comment: Não há aparelho ou serviço externo; a montagem só lê o arquivo do próprio Home Assistant.
+  unique-config-entry:
+    status: exempt
+    comment: >-
+      Cada entrada é um bebê diferente, com id permanente próprio; várias entradas são esperadas. Nomes iguais não
+      quebram nada: com nome repetido, o atalho usa o campo config_entry_id.

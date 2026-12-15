@@ -1,0 +1,35 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Co-Baby Tracker",
+        "description": "Só o nome e o nascimento. Celulares que recebem avisos, fraldas, janela de sono e cor se ajustam depois no próprio card, em Ajustes. Nada sai do seu Home Assistant.",
+        "data": {
+          "baby_name": "Nome do bebê",
+          "birth_date": "Data de nascimento",
+          "stock_shared": "Usar as mesmas fraldas dos outros bebês (estoque da família)"
+        },
+        "data_description": {
+          "stock_shared": "Só aparece quando já existe outro bebê. Dá para mudar depois em Ajustes."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Este bebê já está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Co-Baby Tracker — avisos",
+        "description": "Os mesmos avisos aparecem no card, em Ajustes. A janela de sono e as fraldas se ajustam por lá.",
+        "data": {
+          "notify_services": "Quem recebe os avisos",
+          "feed_alert_hours": "Avisar depois de quantas horas sem mamar",
+          "diaper_alert_hours": "Avisar depois de quantas horas sem trocar a fralda",
+          "pump_hours": "Bombear a cada (horas)"
+        }
+      }
+    }
+  }
+}

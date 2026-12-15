@@ -1,0 +1,20 @@
+# Exemplo de dashboard do Co-Baby Tracker.
+#
+# O card é um "app" de tela cheia: fica melhor sozinho numa aba com a visão
+# Painel (panel: true). Crie um dashboard novo em modo YAML e cole isto, ou
+# adicione só a aba "Bebê" a um dashboard que você já tenha.
+title: Bebê
+views:
+  - title: Bebê
+    path: bebe
+    icon: mdi:baby-carriage
+    panel: true
+    cards:
+      - type: custom:co-baby-tracker-card
+        # Opcional. Fixa o claro/escuro para todos que abrirem esta aba
+        # ("claro", "escuro", "horario" ou "auto"). Sem isto, cada aparelho
+        # escolhe pela lâmpada do topo.
+        # tema: auto
+        # Opcional. Use false se o card estiver dentro de outra visão e não
+        # precisar ocupar a altura da tela.
+        # tela_cheia: true

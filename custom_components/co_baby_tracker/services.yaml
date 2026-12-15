@@ -1,0 +1,302 @@
+feed_start:
+  name: Iniciar mamada
+  description: Começa a cronometrar uma mamada no seio indicado.
+  fields:
+    bebe:
+      name: Bebê
+      description: Nome do bebê. Obrigatório quando há dois ou mais bebês (com um só, pode deixar vazio).
+      example: Lia
+      selector:
+        text:
+    config_entry_id:
+      name: Bebê (pela integração)
+      description: Outra forma de escolher o bebê, pela entrada da integração. Use este ou o nome.
+      selector:
+        config_entry:
+          integration: co_baby_tracker
+    side:
+      name: Lado
+      description: Seio em que o bebê está mamando.
+      required: true
+      selector:
+        select:
+          options:
+            - label: Esquerdo
+              value: left
+            - label: Direito
+              value: right
+
+feed_stop:
+  name: Encerrar mamada
+  description: Encerra a mamada em curso e grava a duração.
+  fields:
+    bebe:
+      name: Bebê
+      description: Nome do bebê. Obrigatório quando há dois ou mais bebês (com um só, pode deixar vazio).
+      example: Lia
+      selector:
+        text:
+    config_entry_id:
+      name: Bebê (pela integração)
+      description: Outra forma de escolher o bebê, pela entrada da integração. Use este ou o nome.
+      selector:
+        config_entry:
+          integration: co_baby_tracker
+
+log_feed:
+  name: Registrar mamada
+  description: Registra uma mamada já concluída (sem cronômetro).
+  fields:
+    bebe:
+      name: Bebê
+      description: Nome do bebê. Obrigatório quando há dois ou mais bebês (com um só, pode deixar vazio).
+      example: Lia
+      selector:
+        text:
+    config_entry_id:
+      name: Bebê (pela integração)
+      description: Outra forma de escolher o bebê, pela entrada da integração. Use este ou o nome.
+      selector:
+        config_entry:
+          integration: co_baby_tracker
+    side:
+      name: Lado
+      description: Seio (não se aplica a mamadeira).
+      selector:
+        select:
+          options:
+            - label: Esquerdo
+              value: left
+            - label: Direito
+              value: right
+    method:
+      name: Tipo
+      description: Forma de alimentação.
+      default: breast
+      selector:
+        select:
+          options:
+            - label: Peito
+              value: breast
+            - label: Mamadeira
+              value: bottle
+            - label: Misto
+              value: mixed
+    duration_seconds:
+      name: Duração (segundos)
+      description: Quanto durou a mamada.
+      selector:
+        number:
+          min: 0
+          max: 7200
+          mode: box
+          unit_of_measurement: s
+    ml:
+      name: Quantidade (ml)
+      description: Para mamadeira ou complemento.
+      selector:
+        number:
+          min: 1
+          max: 500
+          mode: box
+          unit_of_measurement: ml
+
+log_diaper:
+  name: Registrar fralda
+  description: Registra uma troca de fralda.
+  fields:
+    bebe:
+      name: Bebê
+      description: Nome do bebê. Obrigatório quando há dois ou mais bebês (com um só, pode deixar vazio).
+      example: Lia
+      selector:
+        text:
+    config_entry_id:
+      name: Bebê (pela integração)
+      description: Outra forma de escolher o bebê, pela entrada da integração. Use este ou o nome.
+      selector:
+        config_entry:
+          integration: co_baby_tracker
+    type:
+      name: Tipo
+      description: Conteúdo da fralda.
+      required: true
+      selector:
+        select:
+          options:
+            - label: Xixi
+              value: pee
+            - label: Cocô
+              value: poop
+            - label: Ambos
+              value: both
+    diaper_id:
+      name: Modelo
+      description: Id do modelo cadastrado no card. Sem isso, usa o último modelo usado.
+      selector:
+        text:
+    leaked:
+      name: Vazou
+      description: A fralda que saiu vazou.
+      default: false
+      selector:
+        boolean:
+
+log_measure:
+  name: Registrar medição
+  description: Registra peso e/ou altura.
+  fields:
+    bebe:
+      name: Bebê
+      description: Nome do bebê. Obrigatório quando há dois ou mais bebês (com um só, pode deixar vazio).
+      example: Lia
+      selector:
+        text:
+    config_entry_id:
+      name: Bebê (pela integração)
+      description: Outra forma de escolher o bebê, pela entrada da integração. Use este ou o nome.
+      selector:
+        config_entry:
+          integration: co_baby_tracker
+    weight:
+      name: Peso (kg)
+      selector:
+        number:
+          min: 0
+          max: 40
+          step: 0.01
+          mode: box
+          unit_of_measurement: kg
+    height:
+      name: Altura (cm)
+      selector:
+        number:
+          min: 0
+          max: 150
+          step: 0.1
+          mode: box
+          unit_of_measurement: cm
+
+pump_start:
+  name: Registrar bombeamento
+  description: Registra um bombeamento e arma o lembrete do próximo.
+  fields:
+    bebe:
+      name: Bebê
+      description: Nome do bebê. Obrigatório quando há dois ou mais bebês (com um só, pode deixar vazio).
+      example: Lia
+      selector:
+        text:
+    config_entry_id:
+      name: Bebê (pela integração)
+      description: Outra forma de escolher o bebê, pela entrada da integração. Use este ou o nome.
+      selector:
+        config_entry:
+          integration: co_baby_tracker
+    side:
+      name: Lado
+      required: true
+      selector:
+        select:
+          options:
+            - label: Esquerdo
+              value: left
+            - label: Direito
+              value: right
+
+undo_last:
+  name: Desfazer último
+  description: Remove o último registro (ou cancela a mamada em curso).
+  fields:
+    bebe:
+      name: Bebê
+      description: Nome do bebê. Obrigatório quando há dois ou mais bebês (com um só, pode deixar vazio).
+      example: Lia
+      selector:
+        text:
+    config_entry_id:
+      name: Bebê (pela integração)
+      description: Outra forma de escolher o bebê, pela entrada da integração. Use este ou o nome.
+      selector:
+        config_entry:
+          integration: co_baby_tracker
+
+feed_toggle:
+  name: Mamar (botão único)
+  description: Um toque começa a mamada no lado; outro toque no mesmo lado para; no outro lado troca.
+  fields:
+    bebe:
+      name: Bebê
+      description: Nome do bebê. Obrigatório quando há dois ou mais bebês (com um só, pode deixar vazio).
+      example: Lia
+      selector:
+        text:
+    config_entry_id:
+      name: Bebê (pela integração)
+      description: Outra forma de escolher o bebê, pela entrada da integração. Use este ou o nome.
+      selector:
+        config_entry:
+          integration: co_baby_tracker
+    side:
+      name: Lado
+      description: Seio do botão tocado.
+      required: true
+      selector:
+        select:
+          options:
+            - label: Esquerdo
+              value: left
+            - label: Direito
+              value: right
+
+sleep_toggle:
+  name: Dormiu / acordou
+  description: Um toque marca que dormiu; o próximo marca que acordou e grava o sono.
+  fields:
+    bebe:
+      name: Bebê
+      description: Nome do bebê. Obrigatório quando há dois ou mais bebês (com um só, pode deixar vazio).
+      example: Lia
+      selector:
+        text:
+    config_entry_id:
+      name: Bebê (pela integração)
+      description: Outra forma de escolher o bebê, pela entrada da integração. Use este ou o nome.
+      selector:
+        config_entry:
+          integration: co_baby_tracker
+
+sleep_start:
+  name: Dormiu
+  description: Começa a contar o sono. Se já está dormindo, não faz nada (seguro para atalhos e widgets).
+  fields:
+    bebe:
+      name: Bebê
+      description: Nome do bebê. Obrigatório quando há dois ou mais bebês (com um só, pode deixar vazio).
+      example: Lia
+      selector:
+        text:
+    config_entry_id:
+      name: Bebê (pela integração)
+      description: Outra forma de escolher o bebê, pela entrada da integração. Use este ou o nome.
+      selector:
+        config_entry:
+          integration: co_baby_tracker
+
+sleep_stop:
+  name: Acordou
+  description: Encerra o sono em curso. Se não está dormindo, não faz nada.
+  fields:
+    bebe:
+      name: Bebê
+      description: Nome do bebê. Obrigatório quando há dois ou mais bebês (com um só, pode deixar vazio).
+      example: Lia
+      selector:
+        text:
+    config_entry_id:
+      name: Bebê (pela integração)
+      description: Outra forma de escolher o bebê, pela entrada da integração. Use este ou o nome.
+      selector:
+        config_entry:
+          integration: co_baby_tracker
+
