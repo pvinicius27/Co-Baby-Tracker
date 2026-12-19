@@ -1178,6 +1178,7 @@ class CoBabyTrackerCard extends HTMLElement {
       case "compra-ignorar": this._acao("compra", "purchase_ignore", { id: v }, () => this._aviso("Compra ignorada: não entrou no estoque.")); break;
       case "compras-trazer": this._acao("compra", "purchase_import", {}, (n) => this._aviso(n ? `✓ ${n} ${n === 1 ? "compra trazida" : "compras trazidas"} para o histórico` : "Nenhuma compra de fralda nova no CoFinance.")); break;
       case "compra-testar": this._acao("compra", "purchase_test", {}, () => this._aviso("Aviso de teste enviado: veja o celular e a aba Fraldas.")); break;
+      case "compra-tirar": this._acao("compra", "purchase_remove", { id: v }, () => this._aviso("Compra repetida tirada do histórico.")); break;
       case "manual-tirar": this._acao("compra", "stock_delete_manual", { ids: v.split(",") }, () => this._aviso("Lançamento manual tirado do histórico.")); break;
       case "manual-ligar": this._acao("compra", "purchase_link", { id: alvo.dataset.c, mesma: true, ids: v.split(",") }, () => this._aviso("✓ Ligado à compra: não conta mais duas vezes.")); break;
       case "compra-mesma": this._acao("compra", "purchase_link", { id: v, mesma: alvo.dataset.m === "1" }); break;
@@ -2210,7 +2211,9 @@ class CoBabyTrackerCard extends HTMLElement {
           <small>${l.origem === "cofinance" ? `${esc(l.loja || "")} <span class="etq-cf">CoFinance</span>` : '<span class="etq-man">manual</span>'}</small></span>
           <span class="cf-v">${l.valor != null ? brl(l.valor) : "—"}</span>${talvez}${l.origem === "manual" ? `<div class="cf-man">${l.apagavel
             ? `<button class="link" data-act="manual-tirar" data-v="${l.ids.join(",")}">Tirar do histórico</button><small>não muda o estoque (houve contagem depois)</small>`
-            : (l.compras || []).map((c) => `<button class="link" data-act="manual-ligar" data-v="${l.ids.join(",")}" data-c="${c.id}">É a compra de ${dd(c.data)}</button>`).join("")}</div>` : ""}</li>`;
+            : (l.compras || []).map((c) => `<button class="link" data-act="manual-ligar" data-v="${l.ids.join(",")}" data-c="${c.id}">É a compra de ${dd(c.data)}</button>`).join("")}</div>` : ""}${l.origem === "cofinance" && l.repetida
+            ? `<div class="cf-man">${l.apagavel ? `<button class="link" data-act="compra-tirar" data-v="${l.id}">Tirar do histórico</button><small>repetida? não muda o estoque</small>`
+              : "<small>Parece repetida. Para tirar, confira o estoque antes.</small>"}</div>` : ""}</li>`;
       }).join("");
       return `<div class="cf-bloco"><h4>${esc(r.brand)} ${esc(r.size)}</h4><ul class="cf-lista">${linhas}</ul>
         <p class="cf-tot"><b>${r.pacotes} ${r.pacotes === 1 ? "pacote" : "pacotes"} · ${r.fraldas} fraldas</b>${r.gasto ? ` · ${brl(r.gasto)}` : ""}${r.por_fralda ? ` · ${brl(r.por_fralda)} por fralda` : ""}</p></div>`;

@@ -161,6 +161,7 @@ ACTIONS = {
     "purchase_test": lambda c, d: c.purchase_test(),
     "purchase_import": lambda c, d: c.purchase_import(),
     "purchase_link": lambda c, d: c.purchase_link(d["id"], bool(d.get("mesma")), d.get("ids")),
+    "purchase_remove": lambda c, d: c.purchase_remove(d["id"]),
     "stock_delete_manual": lambda c, d: c.stock_delete_manual(d.get("ids")),
     "purchase_check": lambda c, d: c.cofinance_verificar(),
 }

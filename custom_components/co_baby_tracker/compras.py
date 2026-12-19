@@ -8,7 +8,9 @@ Duas origens no mesmo histórico:
   não mexem no estoque, que já foi contado.
 
 O Co-Baby só lê o CoFinance (o serviço co_finance.pedido, ação "fraldas"); se ele não estiver
-instalado, tudo continua como antes. A mesma compra (ref) nunca entra duas vezes.
+instalado, tudo continua como antes. A mesma compra (ref) nunca entra duas vezes. Quando a nota fiscal chega
+depois do pedido da loja, o CoFinance encaixa uma na outra e a compra muda de ref: o número do pedido ("pedido")
+mostra que é a mesma, e ela não entra de novo.
 """
 
 from __future__ import annotations
@@ -67,7 +69,7 @@ def normalizar_lista(lista: Any) -> list[dict[str, Any]]:
             continue
         refs.add(ref)
         y = {k: x.get(k) for k in ("id", "ref", "compra", "data", "loja", "descricao", "diaper_id", "estado", "criado",
-                                    "resolvido", "teste")}
+                                    "resolvido", "teste", "pedido")}
         try:
             y["pacotes"] = max(1, min(50, int(x.get("pacotes") or 1)))
             y["unidades"] = int(x["unidades"]) if x.get("unidades") else None
@@ -94,10 +96,29 @@ def de_cofinance(item: dict[str, Any], modelos: list[dict[str, Any]], estado: st
         "id": uuid.uuid4().hex, "ref": str(item.get("ref") or ""), "compra": str(item.get("compra") or ""),
         "data": str(item.get("data") or "")[:10], "loja": str(item.get("loja") or "")[:40],
         "descricao": str(item.get("descricao") or "")[:120], "diaper_id": m["id"], "estado": estado,
+        "pedido": str(item.get("pedido") or "")[:40] or None,
         "pacotes": pac, "unidades": unidades(item.get("descricao")) or item.get("unidades"),
         "valor": round(float(item["valor"]), 2) if item.get("valor") is not None else None,
         "criado": agora, "resolvido": None, "talvez": [], "ligadas": [],
     }
+
+
+def numero_pedido(c: dict[str, Any]) -> str:
+    """O número do pedido da loja: o que o CoFinance mandou, ou (compras de antes) o que está no nome da compra."""
+    if c.get("pedido"):
+        return str(c["pedido"])
+    compra = str(c.get("compra") or "")
+    return compra[len("pedido-"):] if compra.startswith("pedido-") else ""
+
+
+def mesma_do_pedido(nova: dict[str, Any], compras: list[dict[str, Any]], refs_vivas: set[str]) -> dict[str, Any] | None:
+    """A compra já guardada que é esta mesma, só com outra ref: o mesmo pedido da loja e a mesma fralda, e a ref
+    antiga não existe mais no CoFinance (a nota foi encaixada no pedido)."""
+    num = numero_pedido(nova)
+    if not num:
+        return None
+    return next((c for c in compras if c["diaper_id"] == nova["diaper_id"] and c["estado"] != "teste"
+                 and c["ref"] not in refs_vivas and numero_pedido(c) == num), None)
 
 
 def talvez_mesma(compra: dict[str, Any], estoque: list[dict[str, Any]], ts_data: int) -> list[str]:
@@ -121,16 +142,23 @@ def resumo(compras: list[dict[str, Any]], estoque: list[dict[str, Any]], modelos
     out = []
     for m in modelos:
         linhas = []
+        contagens = [x["ts"] for x in estoque if x.get("tipo") == "contagem" and x.get("diaper_id") == m["id"]]
         ligados = {i for c in compras for i in c.get("ligadas") or []}
         for c in compras:
             if c["diaper_id"] == m["id"] and c["estado"] in ("aceita", "historico"):
+                meus = [x["ts"] for x in estoque if x.get("compra") == c["id"]]
+                repetida = any(o is not c and o["diaper_id"] == c["diaper_id"] and o["estado"] in ("aceita", "historico")
+                               and o["data"] == c["data"] and o["pacotes"] == c["pacotes"] for o in compras)
                 linhas.append({"origem": "cofinance", "id": c["id"], "data": c["data"], "loja": c["loja"], "pacotes": c["pacotes"],
-                               "unidades": c["unidades"], "valor": c["valor"], "talvez": c.get("talvez") or []})
+                               "unidades": c["unidades"], "valor": c["valor"], "talvez": c.get("talvez") or [],
+                               # outra linha igual (mesma fralda, dia e pacotes): pode ser a mesma compra contada duas vezes
+                               "repetida": repetida,
+                               # tirar não muda o estoque: não pôs nada nele, ou houve uma contagem depois
+                               "apagavel": not meus or any(ts > max(meus) for ts in contagens)})
         manuais: dict[int, list[dict[str, Any]]] = {}
         for x in estoque:
             if x.get("tipo") == "pacote" and x.get("diaper_id") == m["id"] and not x.get("compra") and x["id"] not in ligados:
                 manuais.setdefault(x["ts"] // 600_000, []).append(x)
-        contagens = [x["ts"] for x in estoque if x.get("tipo") == "contagem" and x.get("diaper_id") == m["id"]]
         livres = [{"id": c["id"], "data": c["data"]} for c in compras
                   if c["diaper_id"] == m["id"] and c["estado"] in ("aceita", "historico") and not c.get("ligadas")]
         for g in manuais.values():

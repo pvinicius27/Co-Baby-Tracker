@@ -794,20 +794,42 @@ class BabyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._cofinance_desde = agora  # começa agora: as de antes só entram pelo "Trazer do CoFinance"
             await self._save()
             return 0
-        refs = {c["ref"] for c in self._compras}
-        novas = []
+        mudou = self._reencaixar(itens)
+        refs, novas = {c["ref"] for c in self._compras}, []
         for it in itens:
             if str(it.get("ref") or "") in refs or int(it.get("registrado_ms") or 0) < self._cofinance_desde:
                 continue
             c = self._completar(compras_mod.de_cofinance(it, self._modelos_compra(), "pendente", agora))
             if c:
                 novas.append(c)
+        if mudou and not novas:
+            await self._save()
         if novas:
             self._compras = (self._compras + novas)[-compras_mod.MAX_COMPRAS:]
             await self._commit()
             for c in novas:
                 self._avisar_compra(c)
         return len(novas)
+
+    def _reencaixar(self, itens: list[dict[str, Any]]) -> bool:
+        """A nota chegou depois do pedido e a compra mudou de ref no CoFinance: a já guardada fica com a ref nova
+        (e o valor da nota), em vez de entrar de novo."""
+        refs = {c["ref"] for c in self._compras}
+        vivas = {str(it.get("ref") or "") for it in itens}
+        mudou = False
+        for it in itens:
+            ref = str(it.get("ref") or "")
+            if not ref or ref in refs:
+                continue
+            nova = compras_mod.de_cofinance(it, self._modelos_compra(), "pendente", 0)
+            velha = compras_mod.mesma_do_pedido(nova, self._compras, vivas) if nova else None
+            if velha:
+                velha.update({"ref": ref, "compra": nova["compra"], "pedido": nova["pedido"]})
+                if nova["valor"] is not None:
+                    velha["valor"] = nova["valor"]
+                refs.add(ref)
+                mudou = True
+        return mudou
 
     async def purchase_test(self) -> dict[str, Any]:
         """Aviso de teste com a última compra de fralda do CoFinance: aceitar não mexe no estoque."""
@@ -870,6 +892,7 @@ class BabyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         itens = await self._cofinance_fraldas()
         if itens is None:
             raise InvalidValue("O CoFinance não está instalado (ou não respondeu) neste Home Assistant.")
+        self._reencaixar(itens)
         refs, agora, novas = {c["ref"] for c in self._compras}, _now_ms(), []
         for it in itens:
             if str(it.get("ref") or "") in refs or (self._cofinance_desde and int(it.get("registrado_ms") or 0) >= self._cofinance_desde):
@@ -901,6 +924,22 @@ class BabyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     x["compra"] = c["id"]
             c["ligadas"] = sorted(set(c.get("ligadas") or []) | ids)
         c["talvez"] = []
+        await self._commit()
+
+    async def purchase_remove(self, cid: str) -> None:
+        """Tirar do histórico uma compra do CoFinance contada duas vezes. Fica guardada como ignorada (o CoFinance
+        não a manda de novo); os pacotes dela saem do estoque só se houve uma contagem depois (o número de hoje não muda)."""
+        c = self._compra(cid)
+        if c["estado"] not in ("aceita", "historico"):
+            raise InvalidValue("Só dá para tirar uma compra que já está no histórico.")
+        meus = [x for x in self._estoque if x.get("compra") == cid]
+        if meus:
+            fim = max(x["ts"] for x in meus)
+            if not any(y["tipo"] == "contagem" and y["diaper_id"] == c["diaper_id"] and y["ts"] > fim for y in self._estoque):
+                raise InvalidValue("Sem uma contagem depois, tirar mudaria o estoque. Confira o estoque antes.")
+            ids = {x["id"] for x in meus}
+            self._estoque = [x for x in self._estoque if x["id"] not in ids]
+        c.update({"estado": "ignorada", "resolvido": _now_ms(), "ligadas": [], "talvez": []})
         await self._commit()
 
     async def stock_delete_manual(self, ids: Any) -> None:

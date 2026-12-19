@@ -5,7 +5,7 @@ from __future__ import annotations
 DOMAIN = "co_baby_tracker"
 
 # Versão usada no cache-busting do card e exibida nos diagnósticos.
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 # Versão do card (AAAA-MM-DD + letra). Muda a cada mudança no JS do card, para o
 # navegador largar a cópia antiga. Padrão de publicação da casa.
